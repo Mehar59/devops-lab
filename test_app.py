@@ -44,6 +44,12 @@ class AppTest(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn('lab_http_requests_total', body)
 
+    def test_version_reports_build(self):
+        os.environ['BUILD_NUMBER'] = '42'
+        status, body = self.get('/version')
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body)['build'], '42')
+
 
 if __name__ == '__main__':
     unittest.main()
