@@ -19,6 +19,8 @@ class Handler(BaseHTTPRequestHandler):
         started = time.monotonic()
         if self.path == '/healthz':
             status, body = 200, {'healthy': True}
+        elif self.path == '/version':
+            status, body = 200, build_info()
         elif self.path == '/':
             status = 503 if os.getenv('FAIL_MODE') == '1' else 200
             # bounded synthetic CPU work for the HPA demonstration
@@ -39,6 +41,13 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         # one line per request on stdout, read with docker logs / kubectl logs
         print('%s - %s' % (self.address_string(), fmt % args), flush=True)
+
+
+def build_info():
+    """Build details for /version, filled in by the pipeline."""
+    commit = os.getenv('GIT_COMMIT', 'unknown')
+    build = os.getenv('BUILD_NUMBER', 'local')
+    return {'service': 'sre-lab', 'commit': commit[:7], 'build': build}
 
 
 def make_server(port=8080):
